@@ -1,12 +1,13 @@
 # AGENTS.md
 
-mini-agent is a tiny terminal chat bot that runs on `deepseek-v4.1-flash` through
-OpenCode Go's OpenAI-compatible inference API, with one dependency, the `openai`
-package, beyond Node 22.18+ and the `glow` command, which formats replies. `src/agent.ts` builds a system prompt from `SOUL.md`,
-`USER.md` and `MEMORY.md` in `src/`, then loops over user messages.
-`src/tools.ts` has four tools: `web_search`, `web_fetch`, `bash` and `skill_load`,
-which reads `skills/<name>/SKILL.md`.
+mini-agent is a tiny terminal chat bot using `deepseek-v4.1-flash` via OpenCode Go.
+Dependencies: Node 22.18+, the `openai` package, and `glow`. Run with `npm start`.
+
+- `src/agent.ts`: builds the system prompt from `src/{SOUL,USER,MEMORY}.md` and runs the chat loop.
+- `src/tools/`: one tool per file, combined in `src/tools/index.ts`.
+- `src/skills/<name>/SKILL.md`: skills loaded by `skill_load`.
 
 ## Commit rule
 
-Write conventional commits in plain English that describe what was done to the code, not what you did. Describe the change itself, not the process — "refactor: tighten agent.ts types and clarify structure", never "I decided to refactor" or "Made some changes".
+Conventional commits in plain English describing the code change, not the process:
+"refactor: tighten agent.ts types", never "Made some changes".

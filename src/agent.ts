@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import OpenAI from 'openai';
-import { skillList, toolList, tools } from './tools.ts';
+import { createTools, skillList, toolList } from './tools/index.ts';
 
 const apiKey = process.env.OPENCODE_API_KEY;
 if (!apiKey) throw new Error('Set OPENCODE_API_KEY first.');
@@ -21,6 +21,19 @@ function show(markdown: string) {
 }
 
 const terminal = createInterface({ input: process.stdin, output: process.stdout, prompt: 'you> ' });
+const tools = createTools(async (command) => {
+  const controller = new AbortController();
+  const onClose = () => controller.abort();
+  terminal.once('close', onClose);
+  try {
+    const answer = await terminal.question(`\nRun this command?\n${command}\n[y/N] `, { signal: controller.signal });
+    return ['y', 'yes'].includes(answer.trim().toLowerCase());
+  } catch {
+    return false;
+  } finally {
+    terminal.off('close', onClose);
+  }
+});
 let open = true;
 terminal.once('close', () => (open = false));
 terminal.prompt();
