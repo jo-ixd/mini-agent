@@ -27,7 +27,11 @@ Three files are read at startup and joined into the system prompt:
 
 - `web_search`: search the web.
 - `web_fetch`: read a web page.
-- `load_skill`: load a skill's instructions.
+- `skill_load`: load a skill's instructions.
+- `bash`: run a bash command, with a 60 second limit.
+
+**Bash runs without asking you first.** There is no sandbox, so the bot can do anything your user can.
+Each command is printed as it runs, and its output is sent to the model provider.
 
 The web tools use Exa's public endpoint (`https://mcp.exa.ai/mcp`), which works without a key but has a
 low free limit. If searches start failing, get a key from Exa and set `EXA_API_KEY` in `.env`.

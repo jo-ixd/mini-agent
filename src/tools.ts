@@ -1,4 +1,6 @@
+import { execFile } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
+import { promisify } from 'node:util';
 
 const skillsDir = new URL('../skills/', import.meta.url);
 const skills = new Map(readdirSync(skillsDir).map((name) => [name, readFileSync(new URL(`${name}/SKILL.md`, skillsDir), 'utf8')]));
@@ -25,6 +27,16 @@ async function exa(name: string, args: object) {
   return result.content.map((part: { text?: string }) => part.text ?? '').join('\n').slice(0, 20_000);
 }
 
+async function bash(command: string) {
+  const running = promisify(execFile)('bash', ['-lc', command], { timeout: 60_000 });
+  running.child.stdin?.end();
+  const { stdout, stderr, failure } = await running.then(
+    (output) => ({ ...output, failure: '' }),
+    (error) => ({ stdout: error.stdout, stderr: error.stderr, failure: typeof error.code === 'number' ? `Exit code ${error.code}` : 'Stopped: timed out or too much output' }),
+  );
+  return [failure, stdout, stderr].filter(Boolean).join('\n').slice(0, 20_000) || 'Done, no output';
+}
+
 const tool = (name: string, description: string, input: string, run: (value: string) => string | Promise<string>) => ({
   type: 'function' as const,
   function: {
@@ -46,5 +58,8 @@ export const tools = [
   tool('web_search', 'Search the web for current information.', 'query', (query) =>
     exa('web_search_exa', { query, objective: query, numResults: 5 })),
   tool('web_fetch', 'Read a web page as text.', 'url', (url) => exa('web_fetch_exa', { urls: [url], maxCharacters: 15_000 })),
-  tool('load_skill', 'Load the full instructions for a skill by name.', 'name', (name) => skills.get(name) ?? `Error: no skill called ${name}`),
+  tool('skill_load', 'Load the full instructions for a skill by name.', 'name', (name) => skills.get(name) ?? `Error: no skill called ${name}`),
+  tool('bash', 'Run a bash command on the user\'s computer, with a 60 second limit.', 'command', bash),
 ];
+
+export const toolList = tools.map(({ function: { name, description } }) => `- ${name}: ${description}`).join('\n');
