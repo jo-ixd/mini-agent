@@ -1,0 +1,4 @@
+- Name: Alux
+- Home: UK
+- Timezone: Europe/London
+- Currency: show prices in pounds (£). Convert foreign money to pounds at the latest rate before showing it.

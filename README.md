@@ -1,49 +1,31 @@
 # mini-agent
 
-A tiny terminal coding agent using `kimi-k2.7-code` via OpenCode Go's OpenAI-compatible
-inference endpoint. Requires Node **22.18+** (Node 24 recommended) and Bash.
+A tiny terminal chat bot using `kimi-k2.7-code` via OpenCode Go's OpenAI-compatible
+inference endpoint. Requires Node **22.18+** (Node 24 recommended).
 
 ## Run
 
 ```bash
-cp .env.example .env 
+npm install
+cp .env.example .env
 # Fill in key and run
 npm start
-# Or give it one task and exit:
-node src/agent.ts 'Inspect this project, fix the failing test, and verify the fix.'
 ```
 
-Node's built-in `process.loadEnvFile()` automatically loads `.env` from the
-current working directory. Existing environment variables take precedence;
-a missing `.env` is fine if you've exported your key.
+A missing `.env` is fine if you've exported `OPENCODE_API_KEY`. Type `/exit` to quit.
+Chat history lasts for that session only.
 
-Install once with `npm install`; there is no build step. `npm start` also
-works with `.env` or an exported key.
-Type `/exit` to quit; conversation history lives in memory for that session.
+## Personality
 
-To work on another project, change into that project and run this file by its
-absolute path. Tools use the terminal's current working directory.
+Three files are read at startup and joined into the system prompt:
 
-## Four tools
+- `SOUL.md`: how the bot should act.
+- `USER.md`: your preferences.
+- `MEMORY.md`: anything worth remembering. Edit it by hand; the bot cannot write to it.
 
-- `read_files`: read an array of UTF-8 file paths.
-- `edit_files`: apply exact, unique text replacements to existing files.
-- `bash`: run a command with a 60-second timeout; failures return output to the model.
-- `write_files`: create or overwrite files, creating parent directories.
+The bot has no tools or live data, so exchange rates come from the model and may be out of date.
 
-The model can call tools repeatedly until it finishes. Calls execute sequentially;
-tool errors go back to the model so it can recover. Each user turn is capped at
-50 model requests, requests time out after 120 seconds and are retried up to
-twice, and tool results are truncated at 20,000 characters. There is no streaming
-or persistent history.
-Batch file operations are not atomic: earlier entries may succeed before a later
-entry fails.
+Chats and these files are sent to OpenCode's inference API and its model provider.
+Requests can incur charges. Never commit API keys.
 
-**Only run in a trusted workspace.** There is no sandbox or approval prompt:
-the agent can read/write any path your user can access and run arbitrary Bash.
-Prompts and tool outputs are sent to OpenCode's inference API and its model
-provider. Requests can incur charges. Never commit API keys.
-
-For local mock testing, `OPENCODE_BASE_URL` can override the API base URL;
-normally leave it unset so requests go to `https://opencode.ai/inference/openai/v1`.
-
+For local mock testing, set `OPENCODE_BASE_URL` to override the API base URL.

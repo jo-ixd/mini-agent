@@ -3,10 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node src/agent.ts"
+    "start": "node --env-file-if-exists=.env src/agent.ts"
   },
   "dependencies": {
-    "neverthrow": "^8.2.0",
     "openai": "^7.43.0"
   },
   "devDependencies": {
