@@ -19,9 +19,9 @@ Chat history lasts for that session only.
 
 Three files are read at startup and joined into the system prompt:
 
-- `SOUL.md`: how the bot should act.
-- `USER.md`: your preferences.
-- `MEMORY.md`: anything worth remembering. Edit it by hand; the bot cannot write to it.
+- `src/SOUL.md`: how the bot should act.
+- `src/USER.md`: your preferences.
+- `src/MEMORY.md`: anything worth remembering. Edit it by hand; the bot cannot write to it.
 
 ## Tools
 
