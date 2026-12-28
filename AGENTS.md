@@ -1,6 +1,6 @@
 # AGENTS.md
 
-mini-agent is a tiny terminal chat bot that runs on `kimi-k2.7-code` through
+mini-agent is a tiny terminal chat bot that runs on `deepseek-v4.1-flash` through
 OpenCode Go's OpenAI-compatible inference API, with one dependency, the `openai`
 package, beyond Node 22.18+. `src/agent.ts` builds a system prompt from `SOUL.md`,
 `USER.md` and `MEMORY.md`, then loops over user messages. It has no tools.

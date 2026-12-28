@@ -20,7 +20,7 @@ for await (const line of terminal) {
   if (line.trim() === '/exit') break;
   if (line.trim()) {
     messages.push({ role: 'user', content: line });
-    const { choices } = await client.chat.completions.create({ model: 'kimi-k2.7-code', messages });
+    const { choices } = await client.chat.completions.create({ model: 'deepseek-v4.1-flash', reasoning_effort: 'medium', messages });
     messages.push(choices[0].message);
     console.log(`\n${choices[0].message.content}\n`);
   }

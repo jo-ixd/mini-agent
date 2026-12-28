@@ -1,6 +1,6 @@
 # mini-agent
 
-A tiny terminal chat bot using `kimi-k2.7-code` via OpenCode Go's OpenAI-compatible
+A tiny terminal chat bot using `deepseek-v4.1-flash` via OpenCode Go's OpenAI-compatible
 inference endpoint. Requires Node **22.18+** (Node 24 recommended).
 
 ## Run
