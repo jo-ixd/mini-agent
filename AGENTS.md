@@ -3,7 +3,9 @@
 mini-agent is a tiny terminal chat bot that runs on `deepseek-v4.1-flash` through
 OpenCode Go's OpenAI-compatible inference API, with one dependency, the `openai`
 package, beyond Node 22.18+. `src/agent.ts` builds a system prompt from `SOUL.md`,
-`USER.md` and `MEMORY.md`, then loops over user messages. It has no tools.
+`USER.md` and `MEMORY.md`, then loops over user messages.
+`src/tools.ts` has three tools: `web_search`, `web_fetch` and `load_skill`, which
+reads `skills/<name>/SKILL.md`.
 
 ## Commit rule
 

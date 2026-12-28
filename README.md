@@ -23,7 +23,20 @@ Three files are read at startup and joined into the system prompt:
 - `USER.md`: your preferences.
 - `MEMORY.md`: anything worth remembering. Edit it by hand; the bot cannot write to it.
 
-The bot has no tools or live data, so exchange rates come from the model and may be out of date.
+## Tools
+
+- `web_search`: search the web.
+- `web_fetch`: read a web page.
+- `load_skill`: load a skill's instructions.
+
+The web tools use Exa's public endpoint (`https://mcp.exa.ai/mcp`), which works without a key but has a
+low free limit. If searches start failing, get a key from Exa and set `EXA_API_KEY` in `.env`.
+Searches and page addresses are sent to Exa.
+
+## Skills
+
+Each skill is a `skills/<name>/SKILL.md` file with a `description` line that tells the bot when to use it.
+Ask it to reply as Rick to try the `rick` skill.
 
 Chats and these files are sent to OpenCode's inference API and its model provider.
 Requests can incur charges. Never commit API keys.

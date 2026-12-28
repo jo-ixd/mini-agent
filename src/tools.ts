@@ -1,0 +1,50 @@
+import { readdirSync, readFileSync } from 'node:fs';
+
+const skillsDir = new URL('../skills/', import.meta.url);
+const skills = new Map(readdirSync(skillsDir).map((name) => [name, readFileSync(new URL(`${name}/SKILL.md`, skillsDir), 'utf8')]));
+
+export const skillList = [...skills].map(([name, text]) => `- ${name}: ${text.match(/^description: (.*)$/m)?.[1]}`).join('\n');
+
+const exaKey = process.env.EXA_API_KEY;
+
+async function exa(name: string, args: object) {
+  const response = await fetch('https://mcp.exa.ai/mcp', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+      ...(exaKey && { 'x-api-key': exaKey }),
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) throw new Error(`Exa returned HTTP ${response.status}`);
+  const body = await response.text();
+  const { result, error } = JSON.parse(body.match(/^data: (.*)$/m)?.[1] ?? body);
+  if (error) throw new Error(error.message);
+  return result.content.map((part: { text?: string }) => part.text ?? '').join('\n').slice(0, 20_000);
+}
+
+const tool = (name: string, description: string, input: string, run: (value: string) => string | Promise<string>) => ({
+  type: 'function' as const,
+  function: {
+    name,
+    description,
+    parameters: { type: 'object' as const, properties: { [input]: { type: 'string' as const } }, required: [input], additionalProperties: false },
+    function: async (args: string) => {
+      console.log(`→ ${name} ${args}`);
+      try {
+        return await run(JSON.parse(args)[input]);
+      } catch (error) {
+        return `Error: ${error instanceof Error ? error.message : error}`;
+      }
+    },
+  },
+});
+
+export const tools = [
+  tool('web_search', 'Search the web for current information.', 'query', (query) =>
+    exa('web_search_exa', { query, objective: query, numResults: 5 })),
+  tool('web_fetch', 'Read a web page as text.', 'url', (url) => exa('web_fetch_exa', { urls: [url], maxCharacters: 15_000 })),
+  tool('load_skill', 'Load the full instructions for a skill by name.', 'name', (name) => skills.get(name) ?? `Error: no skill called ${name}`),
+];
