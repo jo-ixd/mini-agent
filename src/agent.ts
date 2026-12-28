@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import OpenAI from 'openai';
@@ -17,6 +18,11 @@ Only use bash for what the user asked for. Ask before deleting or overwriting an
 Today is ${new Date().toDateString()}.\n\n# Soul\n${read('SOUL')}\n# User\n${read('USER')}\n# Memory\n${read('MEMORY')}\n# Tools\n${toolList}\n\n# Skills\n${skillList}`;
 let messages: OpenAI.Chat.ChatCompletionMessageParam[] = [{ role: 'system', content }];
 
+function show(markdown: string) {
+  const { error } = spawnSync('glow', ['-'], { input: markdown, stdio: ['pipe', 'inherit', 'inherit'] });
+  if (error) throw new Error('Could not run glow. Is it installed?', { cause: error });
+}
+
 const terminal = createInterface({ input: process.stdin, output: process.stdout, prompt: 'you> ' });
 let open = true;
 terminal.once('close', () => (open = false));
@@ -26,7 +32,7 @@ for await (const line of terminal) {
   if (line.trim()) {
     messages.push({ role: 'user', content: line });
     const runner = client.chat.completions.runTools({ model: 'deepseek-v4.1-flash', reasoning_effort: 'medium', messages, tools });
-    console.log(`\n${await runner.finalContent()}\n`);
+    show((await runner.finalContent()) ?? '');
     messages = runner.messages;
   }
   if (open) terminal.prompt();
