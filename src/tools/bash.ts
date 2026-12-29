@@ -17,7 +17,7 @@ async function runBash(command: string) {
 }
 
 export function createBash(approve: (command: string) => Promise<boolean>) {
-  return tool('bash', 'Run a bash command on the user\'s computer, with a 60 second limit. The user approves each command before it runs. Use for shell and local file commands; if a job feeds fetch/search results into file edits or needs 3+ tool calls in code, use execute_code instead. Use only for what the user asked for.', 'command', async (command) => {
+  return tool('bash', 'Run a bash command on the user\'s computer (60s limit, one approval per call). Use for all local shell and file jobs, batching related steps into one command (e.g. rm -v jokes*.txt, not ls then rm). Use only for what the user asked for.', 'command', async (command) => {
     const blocked = denyList.find((rule) => rule.pattern.test(command));
     if (blocked) return `Blocked by policy: ${blocked.reason}. Tell the user instead of trying to work around it.`;
     if (!(await approve(command))) return 'Cancelled: the user did not approve this command.';

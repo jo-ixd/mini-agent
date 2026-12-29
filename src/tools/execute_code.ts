@@ -104,9 +104,9 @@ export function createExecuteCode(rpcTools: RunnableTool[]) {
   }));
   const runners = new Map(rpcTools.map((t, i) => [entries[i].name, { input: entries[i].input, run: t.function.function }]));
   const description = [
-    'Run Python that calls tools and prints only a summary, keeping raw tool outputs out of your context. Returns stdout (plus stderr if non-empty); 60s limit.',
-    `From mini_tools (string in, string out): ${entries.map((e) => `${e.name}(${e.input})`).join(', ')}.`,
-    'Use for pipelines where tool results feed later steps (fetch a joke/search results, process them, write to files) or batching 3+ tool calls. Do NOT use for a standalone lookup or pure local shell jobs needing no tool output (writing one file from your own text, mkdir, git): use web_search, web_fetch or bash.',
+    'Batch or chain tool calls in Python and print only a summary; raw tool outputs stay out of context. Returns stdout (and stderr if non-empty). 60s limit.',
+    `mini_tools (string in/out): ${entries.map((e) => `${e.name}(${e.input})`).join(', ')}.`,
+    'Use for mini_tools pipelines (tool output feeding files or later calls) or 3+ calls in one script. Local shell/file jobs use bash; one standalone lookup uses web_search/web_fetch.',
   ].join('\n');
 
   return tool('execute_code', description, 'code', async (code: string) => {
