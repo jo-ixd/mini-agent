@@ -1,7 +1,9 @@
 # mini-agent
 
 A tiny terminal chat bot using `deepseek-v4.1-flash` via OpenCode Go.
-Requires Node **22.18+** and [Glow](https://github.com/charmbracelet/glow).
+Requires Node **22.18+**, [Glow](https://github.com/charmbracelet/glow) and **python3** (for the `execute_code` tool).
+
+Alongside `web_search`, `web_fetch`, `skill_load` and `bash`, the bot has an `execute_code` tool: it writes a short Python script that calls `web_search`, `web_fetch` and `skill_load` from `mini_tools` over a local Unix socket, and only the script's `print()` output is returned to the model. This keeps intermediate results out of context. The script runs locally without sandboxing.
 
 ## Run
 

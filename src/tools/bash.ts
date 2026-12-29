@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { tool } from './index.ts';
+import { tool } from './tool.ts';
 
 const denyList = [
   { pattern: /(?<![\w.])\.env(?!\.example\b)(?![\w-])/, reason: 'accessing .env files is blocked' },
