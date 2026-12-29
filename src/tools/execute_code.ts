@@ -20,7 +20,7 @@ const MAX_STDOUT_CHARS = 20_000;
 const MAX_STDERR_CHARS = 8_000;
 const MAX_REQUEST_CHARS = 1_000_000;
 
-function buildStub(entries: { name: string; input: string; description: string }[], socketPath: string) {
+function buildStub(entries: { name: string; input: string }[], socketPath: string) {
   const lines = [
     'import json',
     'import socket',
@@ -44,7 +44,7 @@ function buildStub(entries: { name: string; input: string; description: string }
     '    return data["result"]',
   ];
   for (const entry of entries) {
-    lines.push('', '', `def ${entry.name}(${entry.input}: str) -> str:`, `    ${JSON.stringify(entry.description)}`, `    return _call(${JSON.stringify(entry.name)}, ${entry.input})`);
+    lines.push('', '', `def ${entry.name}(${entry.input}: str) -> str:`, `    return _call(${JSON.stringify(entry.name)}, ${entry.input})`);
   }
   return `${lines.join('\n')}\n`;
 }
@@ -101,15 +101,12 @@ export function createExecuteCode(rpcTools: RunnableTool[]) {
   const entries = rpcTools.map((t) => ({
     name: t.function.name,
     input: Object.keys(t.function.parameters.properties)[0],
-    description: (t.function.description ?? '').split('\n')[0].slice(0, 200),
   }));
   const runners = new Map(rpcTools.map((t, i) => [entries[i].name, { input: entries[i].input, run: t.function.function }]));
   const description = [
-    'Run a Python 3 script on this computer to batch multi-step work into one tool call. Besides calling the functions below, the script itself can read, create, edit and rewrite files (open/pathlib), run calculations and measure its own runtime with time.perf_counter, and loop or run calls in parallel. Only the script\'s stdout (print output) is returned to you, plus stderr if non-empty, with a 60s timeout; intermediate tool results stay out of your context.',
-    'Available via `from mini_tools import ...` (all arguments and return values are strings, not JSON objects):',
-    ...entries.map((e) => `- ${e.name}(${e.input}: str) -> str: ${e.description}`),
-    `bash and execute_code itself are NOT available as mini_tools functions. Max ${MAX_TOOL_CALLS} tool calls per script.`,
-    'Prefer this over chaining bash or web tool calls for multi-step jobs (several steps in one go): multi-lookup research, file read/rewrite combined with fetches, or benchmarking two approaches and comparing times. Scripts start in the current working directory. Use web_search or bash directly for a single lookup or one simple shell command. Never use Python to rerun commands the user declined or work around bash blocks.',
+    'Run Python to batch tool calls and print only a summary, keeping raw intermediate results out of your context. Returns stdout (plus stderr if non-empty); 60s limit.',
+    `Available from mini_tools (string in, string out): ${entries.map((e) => `${e.name}(${e.input})`).join(', ')}.`,
+    'Use when a job needs 3+ tool calls, looping over results, or filtering big outputs in code (e.g. search 5 things and compare). Never use for a single lookup or plain shell/file jobs like writing one file, rm, mkdir or git: use web_search, web_fetch or bash for those.',
   ].join('\n');
 
   return tool('execute_code', description, 'code', async (code: string) => {
