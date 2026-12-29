@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { tool } from './index.ts';
+import { tool } from './tool.ts';
 
 const skillsDir = new URL('../skills/', import.meta.url);
 const skills = new Map(readdirSync(skillsDir).map((name) => [name, readFileSync(new URL(`${name}/SKILL.md`, skillsDir), 'utf8')]));
