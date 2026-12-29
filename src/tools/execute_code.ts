@@ -52,8 +52,8 @@ function buildStub(entries: { name: string; input: string; description: string }
 function runPython(dir: string, scriptPath: string, onSettled: () => void) {
   return new Promise<{ code: number | null; signal: string | null; timedOut: boolean; stdout: string; stderr: string }>((resolve) => {
     const child = spawn('python3', [scriptPath], {
-      cwd: dir,
-      env: { PATH: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin', HOME: dir, LANG: 'C.UTF-8', PYTHONIOENCODING: 'utf-8', PYTHONDONTWRITEBYTECODE: '1' },
+      cwd: process.cwd(),
+      env: { PATH: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin', HOME: process.env.HOME ?? dir, LANG: 'C.UTF-8', PYTHONIOENCODING: 'utf-8', PYTHONDONTWRITEBYTECODE: '1' },
       detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -105,10 +105,11 @@ export function createExecuteCode(rpcTools: RunnableTool[]) {
   }));
   const runners = new Map(rpcTools.map((t, i) => [entries[i].name, { input: entries[i].input, run: t.function.function }]));
   const description = [
-    'Run a Python 3 script that can call tools programmatically, so multi-step workflows and filtering large results take one LLM call instead of many. Only the script\'s stdout (print output) is returned, plus stderr if non-empty, with a 60s timeout. Intermediate tool results never enter your context.',
+    'Run a Python 3 script on this computer to batch multi-step work into one tool call. Besides calling the functions below, the script itself can read, create, edit and rewrite files (open/pathlib), run calculations and measure its own runtime with time.perf_counter, and loop or run calls in parallel. Only the script\'s stdout (print output) is returned to you, plus stderr if non-empty, with a 60s timeout; intermediate tool results stay out of your context.',
     'Available via `from mini_tools import ...` (all arguments and return values are strings, not JSON objects):',
     ...entries.map((e) => `- ${e.name}(${e.input}: str) -> str: ${e.description}`),
-    `bash and execute_code itself are NOT available inside the script. Max ${MAX_TOOL_CALLS} tool calls per script. Use this for chaining or comparing 3+ lookups or crunching big results; for a single lookup, call the tool directly.`,
+    `bash and execute_code itself are NOT available as mini_tools functions. Max ${MAX_TOOL_CALLS} tool calls per script.`,
+    'Prefer this over chaining bash or web tool calls for multi-step jobs (several steps in one go): multi-lookup research, file read/rewrite combined with fetches, or benchmarking two approaches and comparing times. Scripts start in the current working directory. Use web_search or bash directly for a single lookup or one simple shell command. Never use Python to rerun commands the user declined or work around bash blocks.',
   ].join('\n');
 
   return tool('execute_code', description, 'code', async (code: string) => {
